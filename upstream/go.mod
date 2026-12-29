@@ -30,10 +30,10 @@ require (
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v2 v2.4.0
-	k8s.io/api v0.35.10
+	k8s.io/api v0.35.12
 	k8s.io/apiextensions-apiserver v0.35.10
 	k8s.io/apimachinery v0.37.2
-	k8s.io/client-go v0.35.10
+	k8s.io/client-go v0.35.12
 	k8s.io/code-generator v0.35.10
 	k8s.io/klog/v2 v2.140.0
 	k8s.io/kube-openapi v0.0.0-20260821135717-be32def86098
