@@ -319,12 +319,9 @@ func parseBodyForChangedFiles(body string, eventType string) (payloadDetails, er
 	}
 
 	var prNum int
-	if rawNum, ok := jsonMap["number"]; ok {
-		num, ok := rawNum.(float64)
-		if !ok {
-			return results, errors.New("payload body field 'number' is not a number")
-		}
-		prNum = int(num)
+	_, ok := jsonMap["number"]
+	if ok {
+		prNum = int(jsonMap["number"].(float64))
 	} else {
 		if eventType == pullRequest {
 			return results, errors.New("pull_request body missing 'number' field")
@@ -347,22 +344,17 @@ func parseBodyForChangedFiles(body string, eventType string) (payloadDetails, er
 	commitsSection, ok := jsonMap["commits"].([]interface{})
 	if ok {
 		for _, commit := range commitsSection {
-			commitMap, ok := commit.(map[string]interface{})
-			if !ok {
-				return results, errors.New("payload body 'commits' element is not an object")
-			}
-
-			addedFiles, ok := commitMap["added"].([]interface{})
+			addedFiles, ok := commit.(map[string]interface{})["added"].([]interface{})
 			if !ok {
 				return results, errors.New("payload body missing 'commits.*.added' field")
 			}
 
-			modifiedFiles, ok := commitMap["modified"].([]interface{})
+			modifiedFiles, ok := commit.(map[string]interface{})["modified"].([]interface{})
 			if !ok {
 				return results, errors.New("payload body missing 'commits.*.modified' field")
 			}
 
-			removedFiles, ok := commitMap["removed"].([]interface{})
+			removedFiles, ok := commit.(map[string]interface{})["removed"].([]interface{})
 			if !ok {
 				return results, errors.New("payload body missing 'commits.*.removed' field")
 			}
@@ -603,15 +595,11 @@ func parseBodyForOwners(body string, eventType string) (OwnersPayloadDetails, er
 
 	var prNum int
 	if eventType == pullRequest {
-		rawNum, ok := jsonMap["number"]
+		_, ok := jsonMap["number"]
 		if !ok {
 			return results, errors.New("pull_request body missing 'number' field")
 		}
-		num, ok := rawNum.(float64)
-		if !ok {
-			return results, errors.New("pull_request body field 'number' is not a number")
-		}
-		prNum = int(num)
+		prNum = int(jsonMap["number"].(float64))
 	} else {
 		prNum = -1
 	}
@@ -622,28 +610,21 @@ func parseBodyForOwners(body string, eventType string) (OwnersPayloadDetails, er
 		if !ok {
 			return results, errors.New("issue_comment body missing 'issue' section")
 		}
-		rawNum, ok := issueSection["number"]
+		_, ok = issueSection["number"]
 		if !ok {
 			return results, errors.New("'number' field missing in the issue section of issue_comment body")
 		}
-		num, ok := rawNum.(float64)
-		if !ok {
-			return results, errors.New("'number' field in the issue section of issue_comment body is not a number")
-		}
-		prNum = int(num)
+		prNum = int(issueSection["number"].(float64))
 
 		issueCommentBodySection, ok := jsonMap["comment"].(map[string]interface{})
 		if !ok {
 			return results, errors.New("issue_comment body missing 'comment' section")
 		}
-		rawBody, ok := issueCommentBodySection["body"]
+		_, ok = issueCommentBodySection["body"]
 		if !ok {
 			return results, errors.New("'body' field missing in the comment section of issue_comment body")
 		}
-		issueCommentBody, ok = rawBody.(string)
-		if !ok {
-			return results, errors.New("'body' field in the comment section of issue_comment body is not a string")
-		}
+		issueCommentBody = issueCommentBodySection["body"].(string)
 	} else {
 		issueCommentBody = ""
 	}

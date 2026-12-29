@@ -31,7 +31,6 @@ rules:
   - triggers
   - triggerbindings
   - triggertemplates
-  - scheduledtemplates
   verbs:
   - get
   - list
